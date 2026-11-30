@@ -3126,12 +3126,33 @@ function renderAdminTechnicianProfiles() {
       " | Consent: " + (profile.consent_to_publish ? "Yes" : "No");
     card.appendChild(details);
 
+    const linkedApplication = vumorenAdminRecords.provider_applications.find(
+      application =>
+        String(application.id) === String(profile.provider_application_id)
+    );
+
+    const linkedAccount = profile.user_id
+      ? "Account linked"
+      : "No registered account linked";
+
+    const linkDetails = document.createElement("p");
+    linkDetails.textContent =
+      "Ownership: " + linkedAccount +
+      (linkedApplication
+        ? " | Application: " +
+          linkedApplication.application_code +
+          " (" + linkedApplication.applicant_name + ")"
+        : " | No linked application");
+
+    card.appendChild(linkDetails);
+
     const edit = document.createElement("button");
     edit.type = "button";
     edit.className = "btn";
     edit.textContent = "Edit profile";
+
     edit.addEventListener("click", () => {
-      const fields = {     
+      const fields = {
         profileName: profile.display_name,
         profileTitle: profile.professional_title,
         profileSkills: profile.skills,
@@ -3149,6 +3170,9 @@ function renderAdminTechnicianProfiles() {
 
       Object.entries(fields).forEach(([id, value]) => {
         const element = document.getElementById(id);
+
+        if (!element) return;
+
         if (element.type === "checkbox") {
           element.checked = Boolean(value);
         } else {
@@ -3156,8 +3180,38 @@ function renderAdminTechnicianProfiles() {
         }
       });
 
-      document.getElementById("technicianProfileForm").dataset.profileId = profile.id;
-      document.getElementById("technicianProfileForm").scrollIntoView({ behavior: "smooth" });
+      const applicationSelect =
+        document.getElementById("profileApplication");
+
+      if (applicationSelect) {
+        const applicationId =
+          profile.provider_application_id || "";
+
+        if (
+          applicationId &&
+          !Array.from(applicationSelect.options).some(
+            option => option.value === String(applicationId)
+          )
+        ) {
+          const option = document.createElement("option");
+          option.value = String(applicationId);
+          option.textContent = linkedApplication
+            ? linkedApplication.application_code +
+              " - " + linkedApplication.applicant_name
+            : "Previously linked application";
+
+          applicationSelect.appendChild(option);
+        }
+
+        applicationSelect.value = String(applicationId);
+      }
+
+      document.getElementById("technicianProfileForm").dataset.profileId =
+        profile.id;
+
+      document.getElementById("technicianProfileForm").scrollIntoView({
+        behavior: "smooth"
+      });
     });
 
     card.appendChild(edit);
