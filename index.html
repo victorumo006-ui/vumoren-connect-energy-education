@@ -3218,7 +3218,6 @@ function renderAdminTechnicianProfiles() {
     container.appendChild(card);
   });
 }
-
 async function saveTechnicianProfile(event) {
   event.preventDefault();
 
@@ -3235,7 +3234,9 @@ async function saveTechnicianProfile(event) {
     return;
   }
 
-  const experience = Number(document.getElementById("profileExperience").value);
+  const experience = Number(
+    document.getElementById("profileExperience").value
+  );
 
   if (!Number.isInteger(experience) || experience < 0 || experience > 60) {
     alert("Enter a valid number of years of experience.");
@@ -3245,20 +3246,75 @@ async function saveTechnicianProfile(event) {
   const form = document.getElementById("technicianProfileForm");
   const profileId = form.dataset.profileId;
 
+  const applicationSelect =
+    document.getElementById("profileApplication");
+
+  const selectedApplicationId =
+    applicationSelect ? applicationSelect.value : "";
+
+  const selectedApplication =
+    selectedApplicationId
+      ? vumorenAdminRecords.provider_applications.find(
+          application =>
+            String(application.id) ===
+            String(selectedApplicationId)
+        )
+      : null;
+
+  const existingProfile =
+    profileId
+      ? vumorenAdminRecords.public_technician_profiles.find(
+          profile =>
+            String(profile.id) === String(profileId)
+        )
+      : null;
+
   const payload = {
-    display_name: document.getElementById("profileName").value.trim(),
-    professional_title: document.getElementById("profileTitle").value.trim() || null,
-    skills: document.getElementById("profileSkills").value.trim(),
+    display_name:
+      document.getElementById("profileName").value.trim(),
+
+    professional_title:
+      document.getElementById("profileTitle").value.trim() || null,
+
+    skills:
+      document.getElementById("profileSkills").value.trim(),
+
     years_experience: experience,
-    credentials_label: document.getElementById("profileCredentials").value,
-    qualifications_summary: document.getElementById("profileQualifications").value.trim() || null,
-    service_areas: document.getElementById("profileAreas").value.trim() || null,
-    profile_summary: document.getElementById("profileSummary").value.trim() || null,
-    portfolio_summary: document.getElementById("profilePortfolio").value.trim() || null,
-    portfolio_url: document.getElementById("profilePortfolioUrl").value.trim() || null,
-    photo_url: document.getElementById("profilePhoto").value.trim() || null,
+
+    credentials_label:
+      document.getElementById("profileCredentials").value,
+
+    qualifications_summary:
+      document.getElementById("profileQualifications").value.trim() || null,
+
+    service_areas:
+      document.getElementById("profileAreas").value.trim() || null,
+
+    profile_summary:
+      document.getElementById("profileSummary").value.trim() || null,
+
+    portfolio_summary:
+      document.getElementById("profilePortfolio").value.trim() || null,
+
+    portfolio_url:
+      document.getElementById("profilePortfolioUrl").value.trim() || null,
+
+    photo_url:
+      document.getElementById("profilePhoto").value.trim() || null,
+
     profile_status: status,
-    consent_to_publish: consent
+
+    consent_to_publish: consent,
+
+    provider_application_id:
+      selectedApplication ? selectedApplication.id : null,
+
+    user_id:
+      selectedApplication
+        ? selectedApplication.user_id || null
+        : existingProfile
+          ? existingProfile.user_id || null
+          : null
   };
 
   const button = form.querySelector('button[type="submit"]');
@@ -3267,7 +3323,8 @@ async function saveTechnicianProfile(event) {
 
   try {
     const path = profileId
-      ? "/rest/v1/public_technician_profiles?id=eq." + encodeURIComponent(profileId)
+      ? "/rest/v1/public_technician_profiles?id=eq." +
+        encodeURIComponent(profileId)
       : "/rest/v1/public_technician_profiles";
 
     await vumorenAdminRequest(path, {
@@ -3280,7 +3337,9 @@ async function saveTechnicianProfile(event) {
     });
 
     document.getElementById("adminDashboardMessage").textContent =
-      "Technician profile saved successfully.";
+      selectedApplication
+        ? "Technician profile saved and linked to application/account successfully."
+        : "Technician profile saved successfully.";
 
     await loadVumorenAdminData();
     await loadPublicTechnicianDirectory();
@@ -3289,11 +3348,12 @@ async function saveTechnicianProfile(event) {
   } catch (error) {
     document.getElementById("adminDashboardMessage").textContent =
       "Profile save failed: " + error.message;
+
   } finally {
     button.disabled = false;
     button.textContent = "Save Technician Profile";
   }
- }
+}
  
 async function loadVumorenAdminData() {
   if (!vumorenAdminAccessToken) return;
