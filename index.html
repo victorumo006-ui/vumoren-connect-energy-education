@@ -2744,67 +2744,6 @@ fullDeleteButton.addEventListener("click", () =>
   deleteAdminApplicantCompletely(account.user_id, account.display_name)
 );
 
-      const testButton = document.createElement("button");
-
-      testButton.type = "button";
-      testButton.textContent = "TEST DELETE CONNECTION (SAFE)";
-      testButton.style.background = "#1769aa";
-      testButton.style.color = "white";
-      testButton.style.fontWeight = "bold";
-      testButton.style.display = "block";
-      testButton.style.marginTop = "10px";
-
-      testButton.addEventListener("click", async function () {
-        const message = document.getElementById(
-          "adminProfessionalAccountsMessage"
-        );
-
-        message.textContent = "BUTTON CLICKED! Testing connection...";
-        testButton.disabled = true;
-
-        try {
-          const response = await fetch(
-            VUMOREN_SUPABASE_URL +
-            "/functions/v1/admin-delete-applicant",
-            {
-              method: "POST",
-              headers: {
-                "apikey": VUMOREN_SUPABASE_KEY,
-                "Authorization": "Bearer " + vumorenAdminAccessToken,
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify({
-                targetUserId: "00000000-0000-0000-0000-000000000001",
-                confirmation: "SAFE_TEST"
-              })
-            }
-          );
-
-          const result = await response.text();
-
-          message.textContent =
-            "CONNECTION TEST COMPLETE | HTTP " +
-            response.status + " | " + result;
-
-          window.alert(
-            "Test response received!\n\nHTTP Status: " +
-            response.status + "\n\n" + result
-          );
-
-        } catch (error) {
-          message.textContent =
-            "TEST ERROR: " + error.message;
-
-          window.alert(
-            "Connection test error:\n" + error.message
-          );
-
-        } finally {
-          testButton.disabled = false;
-        }
-      });
-
-card.appendChild(testButton);
       list.appendChild(card);
     }
 
