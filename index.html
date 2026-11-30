@@ -2743,7 +2743,9 @@ fullDeleteButton.style.marginTop = "12px";
 fullDeleteButton.addEventListener("click", () =>
   deleteAdminApplicantCompletely(account.user_id, account.display_name)
 );
-
+      
+card.appendChild(fullDeleteButton);
+      
       list.appendChild(card);
     }
 
