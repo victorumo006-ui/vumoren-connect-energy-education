@@ -2822,8 +2822,7 @@ async function deleteAdminApplicantCompletely(userId, displayName) {
     message.textContent =
       "Account permanently deleted successfully. " +
       (result.filesDeleted !== undefined
-        ? "Files deleted: " + result.filesDeleted + ". "
-        : "") +
+        result.deletedStorageFiles
       "Refreshing accounts...";
 
     await loadAdminProfessionalAccounts();
