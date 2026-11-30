@@ -2754,7 +2754,85 @@ card.appendChild(fullDeleteButton);
     message.textContent = "Could not load accounts: " + error.message;
   }
 }
+  
+async function deleteAdminApplicantCompletely(userId, displayName) {
+  const message = document.getElementById(
+    "adminProfessionalAccountsMessage"
+  );
 
+  if (!vumorenAdminAccessToken) {
+    message.textContent = "Please log in as administrator first.";
+    return;
+  }
+
+  const firstConfirm = window.confirm(
+    "PERMANENT ACCOUNT DELETION\n\n" +
+    "Account: " + displayName + "\n\n" +
+    "This action will permanently delete the user's account, " +
+    "business profile, submitted files and login.\n\n" +
+    "This cannot be undone.\n\nContinue?"
+  );
+
+  if (!firstConfirm) {
+    message.textContent = "Deletion cancelled.";
+    return;
+  }
+
+  const confirmation = window.prompt(
+    "To permanently delete this account, type DELETE exactly:"
+  );
+
+  if (confirmation !== "DELETE") {
+    message.textContent = "Deletion cancelled. Confirmation did not match.";
+    return;
+  }
+
+  try {
+    message.textContent = "Processing permanent account deletion...";
+
+    const response = await fetch(
+      VUMOREN_SUPABASE_URL +
+      "/functions/v1/admin-delete-applicant",
+      {
+        method: "POST",
+        headers: {
+          "apikey": VUMOREN_SUPABASE_KEY,
+          "Authorization": "Bearer " + vumorenAdminAccessToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          targetUserId: userId,
+          confirmation: "DELETE"
+        })
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        result.error ||
+        result.message ||
+        result.details ||
+        "Account deletion failed."
+      );
+    }
+
+    message.textContent =
+      "Account permanently deleted successfully. " +
+      (result.filesDeleted !== undefined
+        ? "Files deleted: " + result.filesDeleted + ". "
+        : "") +
+      "Refreshing accounts...";
+
+    await loadAdminProfessionalAccounts();
+
+  } catch (error) {
+    message.textContent =
+      "Deletion failed: " + error.message;
+  }
+}
+  
 async function deleteAdminBusinessProfile(userId) {
   const message = document.getElementById(
     "adminProfessionalAccountsMessage"
