@@ -3312,10 +3312,38 @@ async function loadVumorenAdminData() {
 
   try {
     for (const table of Object.keys(VUMOREN_ADMIN_TABLES)) {
-      vumorenAdminRecords[table] = await vumorenAdminRequest(
-        "/rest/v1/" + table + "?" + queries[table]
-      );
-    }
+  vumorenAdminRecords[table] = await vumorenAdminRequest(
+    "/rest/v1/" + table + "?" + queries[table]
+  );
+}
+
+// Populate technician application linking dropdown
+const applicationSelect =
+  document.getElementById("profileApplication");
+
+if (applicationSelect) {
+  applicationSelect.replaceChildren();
+
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "No linked application";
+  applicationSelect.appendChild(defaultOption);
+
+  vumorenAdminRecords.provider_applications.forEach(application => {
+    const option = document.createElement("option");
+
+    option.value = application.id;
+    option.textContent =
+      (application.application_code || "Application") +
+      " - " +
+      application.applicant_name;
+
+    applicationSelect.appendChild(option);
+  });
+}
+
+vumorenAdminRecords.public_technician_profiles =
+  await vumorenAdminRequest(
 
     vumorenAdminRecords.public_technician_profiles =
       await vumorenAdminRequest(
