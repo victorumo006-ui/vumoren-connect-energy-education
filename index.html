@@ -2731,7 +2731,20 @@ async function loadAdminProfessionalAccounts() {
 
         card.appendChild(deleteButton);
       }
+const fullDeleteButton = document.createElement("button");
+fullDeleteButton.type = "button";
+fullDeleteButton.textContent = "DELETE ACCOUNT COMPLETELY";
+fullDeleteButton.style.background = "#8b0000";
+fullDeleteButton.style.color = "white";
+fullDeleteButton.style.fontWeight = "bold";
+fullDeleteButton.style.display = "block";
+fullDeleteButton.style.marginTop = "12px";
 
+fullDeleteButton.addEventListener("click", () =>
+  deleteAdminApplicantCompletely(account.user_id, account.display_name)
+);
+
+card.appendChild(fullDeleteButton);
       list.appendChild(card);
     }
 
