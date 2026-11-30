@@ -3253,7 +3253,7 @@ async function loadVumorenAdminData() {
     enquiries:
       "select=id,request_code,customer_name,phone,email,subject,message,status,created_at&order=created_at.desc",
     provider_applications:
-      "select=id,application_code,applicant_name,phone,email,skills,years_experience,service_area,qualifications,work_summary,admin_notes,status,created_at,updated_at&order=created_at.desc"
+      select=id,user_id,application_code,applicant_name,phone,email,skills,years_experience,service_area,qualifications,work_summary,admin_notes,status,created_at,updated_at
   };
 
   try {
