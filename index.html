@@ -2818,11 +2818,12 @@ async function deleteAdminApplicantCompletely(userId, displayName) {
         "Account deletion failed."
       );
     }
-
+ 
     message.textContent =
       "Account permanently deleted successfully. " +
-      (result.filesDeleted !== undefined
-        result.deletedStorageFiles
+      (result.deletedStorageFiles !== undefined
+        ? "Files deleted: " + result.deletedStorageFiles + ". "
+        : "") +
       "Refreshing accounts...";
 
     await loadAdminProfessionalAccounts();
